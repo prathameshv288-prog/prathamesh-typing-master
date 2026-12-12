@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prathamesh Typing Master</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2ff;
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+  color: #222;
+}
+
+.container {
+  max-width: 850px;
+  margin: 25px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px #0001;
+}
+
+h1 {
+  color: #243b80;
+}
+
+.subtitle {
+  color: #666;
+}
+
+button {
+  padding: 13px 18px;
+  margin: 7px;
+  border: none;
+  border-radius: 8px;
+  background: #3156c9;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #193b9c;
+}
+
+.test-button {
+  width: 90%;
+  max-width: 400px;
+}
+
+.back-button {
+  background: #555;
+}
+
+.danger-button {
+  background: #c0392b;
+}
+
+.hidden {
+  display: none;
+}
+
+#passage {
+  background: #f1f5f9;
+  padding: 18px;
+  border-radius: 10px;
+  text-align: left;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  margin-top: 20px;
+}
+
+textarea {
+  width: 100%;
+  height: 170px;
+  padding: 14px;
+  margin-top: 15px;
+  font-size: 17px;
+  border: 2px solid #ccd3e0;
+  border-radius: 10px;
+  resize: vertical;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.stat-box {
+  background: #eef2ff;
+  padding: 15px;
+  border-radius: 10px;
+  min-width: 110px;
+}
+
+.stat-box h3 {
+  margin: 5px;
+  color: #3156c9;
+}
+
+#timer {
+  color: #d62828;
+  font-size: 25px;
+}
+
+.panel {
+  background: #f1f5f9;
+  padding: 18px;
+  border-radius: 10px;
+  margin-top: 25px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+th, td {
+  border: 1px solid #ccd3e0;
+  padding: 9px 5px;
+}
+
+th {
+  background: #3156c9;
+  color: white;
+}
+
+.history-wrap {
+  overflow-x: auto;
+}
+
+#resultText {
+  color: #3156c9;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Prathamesh Typing Master</h1>
+
+<p class="subtitle">
+English Typing Practice | Target 30 WPM
+</p>
+
+<!-- DASHBOARD -->
+
+<div id="dashboard">
+
+<h2>Select Your Test</h2>
+
+<button class="test-button"
+onclick="startTest('Statement')">
+Statement Typing
+</button>
+
+<button class="test-button"
+onclick="startTest('Letter Writing')">
+Letter Writing
+</button>
+
+<button class="test-button"
+onclick="startTest('Email Writing')">
+Email Writing
+</button>
+
+<button class="test-button"
+onclick="startTest('Paragraph')">
+Paragraph Typing
+</button>
+
+<!-- LAST RESULT -->
+
+<div class="panel">
+
+<h3>Last Test Result</h3>
+
+<p>Test: <b id="lastType">--</b></p>
+<p>WPM: <b id="lastWpm">--</b></p>
+<p>Accuracy: <b id="lastAccuracy">--</b>%</p>
+<p>Mistakes: <b id="lastMistakes">--</b></p>
+
+</div>
+
+<!-- SCORE HISTORY -->
+
+<div class="panel">
+
+<h3>My Score History</h3>
+
+<div class="history-wrap">
+
+<table>
+
+<thead>
+<tr>
+<th>Test</th>
+<th>WPM</th>
+<th>Accuracy</th>
+<th>Mistakes</th>
+<th>Date</th>
+</tr>
+</thead>
+
+<tbody id="historyData">
+<tr>
+<td colspan="5">No Test History Yet</td>
+</tr>
+</tbody>
+
+</table>
+
+</div>
+
+<button class="danger-button"
+onclick="clearHistory()">
+Clear History
+</button>
+
+</div>
+
+</div>
+
+<!-- EXAM SCREEN -->
+
+<div id="exam" class="hidden">
+
+<h2 id="testTitle"></h2>
+
+<div id="passage"></div>
+
+<h3>
+Time: <span id="timer">10:00</span>
+</h3>
+
+<textarea id="typing"
+placeholder="Type the given text here..."
+disabled></textarea>
+
+<div class="stats">
+
+<div class="stat-box">
+<p>Speed</p>
+<h3><span id="wpm">0</span> WPM</h3>
+</div>
+
+<div class="stat-box">
+<p>Accuracy</p>
+<h3><span id="accuracy">100</span>%</h3>
+</div>
+
+<div class="stat-box">
+<p>Mistakes</p>
+<h3 id="mistakes">0</h3>
+</div>
+
+</div>
+
+<p id="message">
+Start typing to begin the timer.
+</p>
+
+<button onclick="finishTest()">Finish Test</button>
+
+<button class="back-button"
+onclick="resetTest()">
+Dashboard
+</button>
+
+</div>
+
+<!-- RESULT SCREEN -->
+
+<div id="result" class="hidden">
+
+<h2>Test Result</h2>
+
+<h3 id="resultText"></h3>
+
+<div class="stats">
+
+<div class="stat-box">
+<p>Speed</p>
+<h3 id="finalWpm">0 WPM</h3>
+</div>
+
+<div class="stat-box">
+<p>Accuracy</p>
+<h3 id="finalAccuracy">0%</h3>
+</div>
+
+<div class="stat-box">
+<p>Mistakes</p>
+<h3 id="finalMistakes">0</h3>
+</div>
+
+</div>
+
+<button onclick="resetTest()">Dashboard</button>
+
+<button onclick="retryTest()">Try Again</button>
+
+</div>
+
+</div>
+
+<script>
+
+// TYPING PASSAGES
+
+const passages = {
+
+Statement:
+`Education is the key to success. Every student should work hard to achieve their goals. Time is very valuable in our life. Discipline and regular practice help us become successful. We should always respect our teachers and elders. Good habits make our future better. Learning new skills helps us grow in life.`,
+
+"Letter Writing":
+`To,
+The Principal,
+ABC College,
+Mumbai.
+
+Subject: Application for leave.
+
+Respected Sir,
+
+I am a student of your college. I am unable to attend college due to personal reasons. Therefore, I kindly request you to grant me leave for two days.
+
+I shall be thankful to you.
+
+Yours faithfully,
+Student`,
+
+"Email Writing":
+`To: principal@example.com
+
+Subject: Request for Examination Information
+
+Respected Sir,
+
+I am writing this email to request information about the upcoming examination. Kindly share the examination timetable and important instructions with the students.
+
+I would be grateful for your help.
+
+Thank you.
+
+Regards,
+Student`,
+
+Paragraph:
+`Time is one of the most valuable things in our life. We should always use our time wisely. Regular practice helps us improve our knowledge and skills. Students should develop good habits and maintain discipline. Reading books increases our knowledge. Hard work and determination help us achieve our goals. We should never stop learning new things.`
+
+};
+
+// VARIABLES
+
+let timeLeft = 600;
+let interval = null;
+let started = false;
+let startTime = 0;
+let currentType = "";
+let testFinished = false;
+
+const typing = document.getElementById("typing");
+
+// START TEST
+
+function startTest(type) {
+
+clearInterval(interval);
+
+currentType = type;
+timeLeft = 600;
+started = false;
+startTime = 0;
+testFinished = false;
+
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("result").classList.add("hidden");
+document.getElementById("exam").classList.remove("hidden");
+
+document.getElementById("testTitle").innerText =
+type + " Test";
+
+document.getElementById("passage").innerText =
+passages[type];
+
+typing.value = "";
+typing.disabled = false;
+
+document.getElementById("message").innerText =
+"Start typing to begin the timer.";
+
+updateTimer();
+updateStats();
+
+typing.focus();
+
+}
+
+// TIMER STARTS WHEN TYPING BEGINS
+
+typing.addEventListener("input", function() {
+
+if (testFinished) return;
+
+if (!started && typing.value.length > 0) {
+
+started = true;
+startTime = Date.now();
+
+interval = setInterval(function() {
+
+timeLeft--;
+
+updateTimer();
+updateStats();
+
+if (timeLeft <= 0) {
+finishTest();
+}
+
+}, 1000);
+
+}
+
+updateStats();
+
+});
+
+// TIMER DISPLAY
+
+function updateTimer() {
+
+let minutes = Math.floor(timeLeft / 60);
+let seconds = timeLeft % 60;
+
+document.getElementById("timer").innerText =
+String(minutes).padStart(2, "0") + ":" +
+String(seconds).padStart(2, "0");
+
+}
+
+// CALCULATE STATS
+
+function updateStats() {
+
+let typed = typing.value;
+let target = document.getElementById("passage").innerText;
+
+let correct = 0;
+let errors = 0;
+
+for (let i = 0; i < typed.length; i++) {
+
+if (i < target.length && typed[i] === target[i]) {
+correct++;
+} else {
+errors++;
+}
+
+}
+
+let elapsedSeconds = started
+? (Date.now() - startTime) / 1000
+: 0;
+
+let wpm = elapsedSeconds > 0
+? Math.round((correct / 5) / (elapsedSeconds / 60))
+: 0;
+
+let accuracy = typed.length > 0
+? Math.round((correct / typed.length) * 100)
+: 100;
+
+document.getElementById("wpm").innerText = wpm;
+document.getElementById("accuracy").innerText = accuracy;
+document.getElementById("mistakes").innerText = errors;
+
+}
+
+// FINISH TEST
+
+function finishTest() {
+
+if (testFinished) return;
+
+testFinished = true;
+
+clearInterval(interval);
+
+typing.disabled = true;
+
+updateStats();
+
+let speed = Number(document.getElementById("wpm").innerText);
+let accuracy = Number(document.getElementById("accuracy").innerText);
+let errors = Number(document.getElementById("mistakes").innerText);
+
+let resultData = {
+type: currentType,
+wpm: speed,
+accuracy: accuracy,
+mistakes: errors,
+date: new Date().toLocaleString()
+};
+
+// SAVE LAST RESULT
+
+localStorage.setItem(
+"lastTypingResult",
+JSON.stringify(resultData)
+);
+
+// SAVE SCORE HISTORY
+
+let history = JSON.parse(
+localStorage.getItem("typingHistory") || "[]"
+);
+
+history.push(resultData);
+
+localStorage.setItem(
+"typingHistory",
+JSON.stringify(history)
+);
+
+// SHOW RESULT
+
+document.getElementById("exam").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+
+document.getElementById("resultText").innerText =
+(speed >= 30 && accuracy >= 90)
+? "Target Achieved!"
+: "Keep Practicing!";
+
+document.getElementById("finalWpm").innerText =
+speed + " WPM";
+
+document.getElementById("finalAccuracy").innerText =
+accuracy + "%";
+
+document.getElementById("finalMistakes").innerText =
+errors;
+
+showLastResult();
+showHistory();
+
+}
+
+// SHOW LAST RESULT
+
+function showLastResult() {
+
+let saved = localStorage.getItem("lastTypingResult");
+
+if (!saved) return;
+
+let data = JSON.parse(saved);
+
+document.getElementById("lastType").innerText = data.type;
+document.getElementById("lastWpm").innerText = data.wpm;
+document.getElementById("lastAccuracy").innerText = data.accuracy;
+document.getElementById("lastMistakes").innerText = data.mistakes;
+
+}
+
+// SHOW SCORE HISTORY
+
+function showHistory() {
+
+let history = JSON.parse(
+localStorage.getItem("typingHistory") || "[]"
+);
+
+let table = document.getElementById("historyData");
+
+table.innerHTML = "";
+
+if (history.length === 0) {
+
+table.innerHTML =
+'<tr><td colspan="5">No Test History Yet</td></tr>';
+
+return;
+
+}
+
+history.slice().reverse().forEach(function(item) {
+
+let row = document.createElement("tr");
+
+let values = [
+item.type,
+item.wpm,
+item.accuracy + "%",
+item.mistakes,
+item.date
+];
+
+values.forEach(function(value) {
+
+let cell = document.createElement("td");
+cell.textContent = value;
+row.appendChild(cell);
+
+});
+
+table.appendChild(row);
+
+});
+
+}
+
+// CLEAR HISTORY
+
+function clearHistory() {
+
+let confirmClear = confirm(
+"Are you sure you want to clear all score history?"
+);
+
+if (!confirmClear) return;
+
+localStorage.removeItem("typingHistory");
+localStorage.removeItem("lastTypingResult");
+
+document.getElementById("lastType").innerText = "--";
+document.getElementById("lastWpm").innerText = "--";
+document.getElementById("lastAccuracy").innerText = "--";
+document.getElementById("lastMistakes").innerText = "--";
+
+showHistory();
+
+}
+
+// DASHBOARD
+
+function resetTest() {
+
+clearInterval(interval);
+
+document.getElementById("exam").classList.add("hidden");
+document.getElementById("result").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+
+typing.disabled = true;
+
+showLastResult();
+showHistory();
+
+}
+
+// RETRY SAME TEST
+
+function retryTest() {
+
+startTest(currentType);
+
+}
+
+// LOAD SAVED DATA
+
+showLastResult();
+showHistory();
+
+</script>
+
+</body>
+</html>
